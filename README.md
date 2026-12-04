@@ -20,7 +20,7 @@ and watch your days grow into a **Mood Garden**.
 | **🫧 Breathe** (`/breathe`) | Guided box, 4-7-8 and coherent breathing with an animated orb, progress ring and haptics on mobile. |
 | **💬 Quotes** (`/quotes`) | 55+ curated quotes in 7 collections (motivational, romantic, funny, calm, resilience, gratitude, wisdom). Search, shuffle, "surprise me", save favourites, **read aloud**, share, or **download as an image**. |
 | **🤖 Chat companion** | `⌘K` / `Ctrl+K` anywhere. Greets you, routes quote requests, answers feelings with empathy, a tiny step, a quote and quick links, and chats freely through an LLM. Includes a crisis-safety response. |
-| **🎨 Living theme** | The app's colour gently shifts to match your latest mood. Light/dark/system theme, mobile-first, keyboard accessible, and respects reduced motion. |
+| **🎨 Living theme** | The app's colour gently shifts to match your latest mood. Light/dark/system theme, mobile-first with an app-style bottom tab bar on phones, keyboard accessible, and respects reduced motion. |
 | **📲 Installable** | Add Kaizen to your home screen or desktop as an app, with shortcuts to check-in, Breathe and Garden. |
 
 ### Privacy by design
@@ -81,10 +81,37 @@ npm run seed            # optional: copy the built-in quotes into the DB
 |---|---|
 | `npm run dev` | Dev server |
 | `npm run build` / `start` | Production build / serve |
+| `npm run vercel-build` | Deploy build: syncs the DB schema only if `DATABASE_URL` is set, then builds |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run lint` | ESLint (zero warnings allowed) |
 | `npm test` | Unit + API tests (Node test runner + tsx) |
 | `npm run seed` | Seed quotes into the DB |
+
+---
+
+## Deploy for free
+
+Kaizen is designed to run entirely on free tiers. With **no configuration at all** it deploys and works:
+journal data lives in the browser, quotes come from the built-in library, and chat/reflections use
+rule-based replies.
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fkmmehedihassan%2Fkaizen-mood-journal&project-name=kaizen-mood-journal)
+
+1. Click **Deploy with Vercel** (or import the repo at [vercel.com/new](https://vercel.com/new)) on the free **Hobby** plan.
+2. Leave every environment variable empty and press **Deploy**. Vercel runs `npm run vercel-build`, which builds
+   without a database and only syncs the schema when `DATABASE_URL` is set. A paused or unreachable free
+   database never fails a deploy.
+3. Optionally add any of the free extras below in **Project → Settings → Environment Variables**, then redeploy.
+
+| Extra | Free option | Variables |
+|---|---|---|
+| AI chat & reflections | [Hugging Face](https://huggingface.co/settings/tokens) free monthly credits | `HF_API_KEY` (+ optional `HF_MODEL`) |
+| AI chat & reflections | [Groq](https://console.groq.com/keys) free tier (OpenAI-compatible) | `OPENAI_API_KEY`, `OPENAI_BASE_URL="https://api.groq.com/openai/v1"`, `OPENAI_MODEL="llama-3.3-70b-versatile"` |
+| Chat history + your own quotes | [Neon](https://neon.tech) or [Supabase](https://supabase.com) free Postgres | `DATABASE_URL` (+ optional `DIRECT_URL`) |
+| Correct links in sitemap/previews | — | `NEXT_PUBLIC_SITE_URL` (auto-detected on Vercel) |
+
+> Vercel's Hobby plan is free for personal, non-commercial projects. Netlify and Render's free tiers also run
+> Next.js with API routes; use `npm run vercel-build` as the build command and `npm start` to serve.
 
 ---
 
@@ -122,6 +149,7 @@ src/
     prisma.ts                # optional DB with timeout-safe access
   tools/navigate.ts          # chat "navigate" tool
 prisma/ schema.prisma, seed.ts
+scripts/vercel-build.mjs     # zero-config deploy build (DB optional)
 tests/                       # *.test.ts (client libs), *.server-test.ts (API routes)
 .github/workflows/ci.yml     # typecheck, lint, test, build on every push/PR
 ```
