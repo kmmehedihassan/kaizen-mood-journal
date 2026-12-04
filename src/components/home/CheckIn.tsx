@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { MoodPicker } from "@/components/MoodPicker";
 import { QuoteCard } from "@/components/QuoteCard";
+import { TodayPanel } from "@/components/home/TodayPanel";
 import { toast } from "@/components/Toaster";
 import { MOOD_MAP, type MoodId } from "@/lib/moods";
 import { QUOTES } from "@/data/quotes";
@@ -113,6 +114,8 @@ export function CheckIn() {
               ↻ Another quote
             </button>
           </div>
+        ) : hydrated && entries.length > 0 ? (
+          <TodayPanel />
         ) : (
           <div className="card grid h-full place-items-center p-6 text-center sm:p-8 lg:min-h-[22rem]">
             <div className="space-y-3">
