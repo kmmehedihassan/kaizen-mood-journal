@@ -1,11 +1,11 @@
 // src/app/layout.tsx
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
-import NavBar from "@/components/NavBar";
+import NavBar, { MobileTabBar } from "@/components/NavBar";
 import { ChatDrawer } from "@/components/ChatDrawer";
 import { MoodAmbience } from "@/components/MoodAmbience";
 import { Toaster } from "@/components/Toaster";
-import { SITE_URL } from "@/lib/site";
+import { REPO_URL, SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -22,6 +22,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
+  viewportFit: "cover",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#f7faf8" },
     { media: "(prefers-color-scheme: dark)", color: "#14191a" },
@@ -44,19 +45,28 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script dangerouslySetInnerHTML={{ __html: bootScript }} />
       </head>
-      <body className="min-h-dvh antialiased">
+      <body className="flex min-h-dvh flex-col antialiased">
         <div className="ambient" aria-hidden />
         <MoodAmbience />
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 btn btn-primary">
           Skip to content
         </a>
         <NavBar />
-        <main id="main" className="mx-auto w-full max-w-5xl px-4 pb-28 pt-6 sm:px-6 sm:pt-10">
+        <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-4 pb-16 pt-6 sm:px-6 sm:pt-10">
           {children}
         </main>
-        <footer className="mx-auto max-w-5xl px-4 pb-10 text-center text-xs text-muted sm:px-6">
-          Your journal lives only in this browser. Kaizen is a wellbeing companion, not a substitute for professional care.
+        <footer className="mx-auto w-full max-w-5xl space-y-2 px-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] text-center text-xs text-muted sm:px-6 md:pb-10">
+          <p>Your journal lives only in this browser. Kaizen is a wellbeing companion, not a substitute for professional care.</p>
+          <p className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+            <a className="hover:text-ink hover:underline" href="https://findahelpline.com" target="_blank" rel="noopener noreferrer">
+              Need to talk to someone now? Find a helpline
+            </a>
+            <a className="hover:text-ink hover:underline" href={REPO_URL} target="_blank" rel="noopener noreferrer">
+              Open source on GitHub
+            </a>
+          </p>
         </footer>
+        <MobileTabBar />
         <ChatDrawer />
         <Toaster />
       </body>

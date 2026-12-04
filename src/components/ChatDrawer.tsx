@@ -129,7 +129,7 @@ export function ChatDrawer() {
         aria-expanded={open}
         aria-controls="kaizen-chat"
         aria-label={open ? "Close chat" : "Open chat with Kaizen"}
-        className="fixed bottom-5 right-5 z-50 grid h-14 w-14 place-items-center rounded-full bg-accent-ink text-2xl text-surface-solid shadow-xl transition hover:scale-105 dark:bg-accent"
+        className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 z-50 grid h-12 w-12 text-xl sm:h-14 sm:w-14 sm:text-2xl md:bottom-5 md:right-5 place-items-center rounded-full bg-accent-ink text-surface-solid shadow-xl transition hover:scale-105 dark:bg-accent"
       >
         <span aria-hidden>{open ? "✕" : "💬"}</span>
       </button>
@@ -139,7 +139,7 @@ export function ChatDrawer() {
           id="kaizen-chat"
           role="dialog"
           aria-label="Chat with Kaizen"
-          className="card animate-rise fixed bottom-24 right-3 z-50 flex h-[min(34rem,calc(100dvh-8rem))] w-[min(24rem,calc(100vw-1.5rem))] flex-col overflow-hidden shadow-2xl sm:right-5"
+          className="card animate-rise fixed bottom-[calc(8.5rem+env(safe-area-inset-bottom))] right-3 z-50 flex h-[min(34rem,calc(100dvh-13rem))] md:bottom-24 md:h-[min(34rem,calc(100dvh-8rem))] w-[min(24rem,calc(100vw-1.5rem))] flex-col overflow-hidden shadow-2xl sm:right-5"
           style={{ background: "var(--surface-solid)" }}
         >
           <header className="flex items-center gap-3 border-b border-line px-4 py-3">

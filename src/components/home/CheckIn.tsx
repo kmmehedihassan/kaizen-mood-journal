@@ -2,7 +2,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { MoodPicker } from "@/components/MoodPicker";
 import { QuoteCard } from "@/components/QuoteCard";
 import { toast } from "@/components/Toaster";
@@ -19,6 +19,7 @@ export function CheckIn() {
   const [mood, setMood] = useState<MoodId | null>(null);
   const [shuffle, setShuffle] = useState(0);
   const [greeting, setGreeting] = useState("Hello");
+  const resultRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => setGreeting(timeOfDayGreeting()), []);
 
@@ -36,6 +37,13 @@ export function CheckIn() {
   const choose = (id: MoodId) => {
     setMood(id);
     currentMoodStore.set(id);
+    // On single-column layouts the response renders below the picker: bring it into view.
+    if (!matchMedia("(min-width: 1024px)").matches) {
+      const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+      requestAnimationFrame(() =>
+        resultRef.current?.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" }),
+      );
+    }
   };
 
   const quickSave = () => {
@@ -62,7 +70,7 @@ export function CheckIn() {
         )}
       </div>
 
-      <div className="min-h-[22rem]" aria-live="polite">
+      <div ref={resultRef} className="scroll-mt-20 lg:min-h-[22rem]" aria-live="polite">
         {m && quote ? (
           <div key={m.id} className="space-y-4">
             <div className="card animate-rise space-y-4 p-5">
@@ -106,11 +114,12 @@ export function CheckIn() {
             </button>
           </div>
         ) : (
-          <div className="card grid h-full min-h-[22rem] place-items-center p-8 text-center">
+          <div className="card grid h-full place-items-center p-6 text-center sm:p-8 lg:min-h-[22rem]">
             <div className="space-y-3">
-              <div className="animate-float text-6xl" aria-hidden>🪷</div>
+              <div className="animate-float text-5xl sm:text-6xl" aria-hidden>🪷</div>
               <p className="quote-text text-xl italic text-ink-2">“Little by little, one travels far.”</p>
               <p className="text-sm text-muted">— J. R. R. Tolkien</p>
+              <p className="pt-2 text-xs font-medium uppercase tracking-wider text-accent-ink">Pick a mood to begin</p>
             </div>
           </div>
         )}

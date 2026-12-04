@@ -3,7 +3,6 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { journalStore, streaks } from "@/lib/journal";
 import { useHydrated } from "@/lib/store";
@@ -18,12 +17,9 @@ const LINKS = [
 
 export default function NavBar() {
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
   const entries = journalStore.use();
   const hydrated = useHydrated();
   const { current } = streaks(entries);
-
-  useEffect(() => setOpen(false), [pathname]);
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(href + "/");
 
@@ -63,33 +59,50 @@ export default function NavBar() {
             </Link>
           )}
           <ThemeToggle />
-          <button
-            type="button"
-            className="grid h-9 w-9 place-items-center rounded-full border border-line md:hidden"
-            aria-expanded={open}
-            aria-controls="mobile-nav"
-            aria-label="Menu"
-            onClick={() => setOpen((o) => !o)}
-          >
-            <span aria-hidden>{open ? "✕" : "☰"}</span>
-          </button>
         </div>
       </nav>
+    </header>
+  );
+}
 
-      {open && (
-        <ul id="mobile-nav" className="animate-rise grid grid-cols-2 gap-2 border-t border-line px-4 py-4 md:hidden">
-          {LINKS.map((l) => (
-            <li key={l.href}>
+const TABS = [{ href: "/", label: "Home", emoji: "🌱" }, ...LINKS];
+
+/** App-style bottom navigation for phones (the top links are hidden below md). */
+export function MobileTabBar() {
+  const pathname = usePathname();
+  const isActive = (href: string) =>
+    href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/");
+
+  return (
+    <nav
+      aria-label="Mobile"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-line/70 bg-bg/85 backdrop-blur-xl md:hidden"
+      style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+    >
+      <ul className="mx-auto grid max-w-md grid-cols-6">
+        {TABS.map((t) => {
+          const active = isActive(t.href);
+          return (
+            <li key={t.href}>
               <Link
-                href={l.href}
-                className={`card flex items-center gap-2 px-4 py-3 text-sm font-medium ${isActive(l.href) ? "text-accent-ink" : ""}`}
+                href={t.href}
+                aria-current={active ? "page" : undefined}
+                className={`flex h-16 flex-col items-center justify-center gap-0.5 text-[0.68rem] font-medium transition ${
+                  active ? "text-accent-ink" : "text-muted hover:text-ink"
+                }`}
               >
-                <span aria-hidden>{l.emoji}</span> {l.label}
+                <span
+                  aria-hidden
+                  className={`grid h-7 w-11 place-items-center rounded-full text-base transition ${active ? "bg-accent-soft scale-105" : ""}`}
+                >
+                  {t.emoji}
+                </span>
+                {t.label}
               </Link>
             </li>
-          ))}
-        </ul>
-      )}
-    </header>
+          );
+        })}
+      </ul>
+    </nav>
   );
 }
