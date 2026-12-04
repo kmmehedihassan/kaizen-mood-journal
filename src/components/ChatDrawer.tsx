@@ -10,8 +10,47 @@ import type { MoodId } from "@/lib/moods";
 type Suggestion = { label: string; href: string };
 type Msg = { role: "user" | "assistant"; content: string; suggestions?: Suggestion[] };
 
-const STARTERS = ["I'm feeling stressed", "Make me laugh 😂", "I need motivation", "What can you do?"];
+const STARTERS = ["I'm feeling stressed", "Make me laugh 😂", "I need motivation", "Help me plan a calm evening"];
 const LOCAL_KEY = "kaizen.chat.v1";
+
+/** Inline **bold** for AI replies, rendered as React nodes (never as raw HTML). */
+function inline(text: string) {
+  return text.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
+    part.startsWith("**") && part.endsWith("**") && part.length > 4 ? <strong key={i}>{part.slice(2, -2)}</strong> : part
+  );
+}
+
+/** Minimal, safe formatting for chat replies: paragraphs, bullet and numbered lists, bold. */
+function RichText({ text }: { text: string }) {
+  const blocks: React.ReactNode[] = [];
+  let list: { ordered: boolean; items: string[] } | null = null;
+  const flush = () => {
+    if (!list) return;
+    const Tag = list.ordered ? "ol" : "ul";
+    blocks.push(
+      <Tag key={blocks.length} className={`space-y-1 pl-5 ${list.ordered ? "list-decimal" : "list-disc"}`}>
+        {list.items.map((it, i) => <li key={i}>{inline(it)}</li>)}
+      </Tag>
+    );
+    list = null;
+  };
+  for (const raw of text.split("\n")) {
+    const line = raw.trim();
+    const bullet = /^[-*•]\s+(.*)/.exec(line);
+    const numbered = /^\d+[.)]\s+(.*)/.exec(line);
+    if (bullet || numbered) {
+      const ordered = Boolean(numbered);
+      if (list && list.ordered !== ordered) flush();
+      list ??= { ordered, items: [] };
+      list.items.push((bullet ?? numbered)![1]);
+      continue;
+    }
+    flush();
+    if (line) blocks.push(<p key={blocks.length}>{inline(line.replace(/^#+\s*/, ""))}</p>);
+  }
+  flush();
+  return <div className="space-y-2">{blocks}</div>;
+}
 
 export function ChatDrawer() {
   const router = useRouter();
@@ -19,6 +58,8 @@ export function ChatDrawer() {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [pending, setPending] = useState(false);
+  const [online, setOnline] = useState<boolean | null>(null);
+  const [slow, setSlow] = useState(false);
   const sessionId = useRef("");
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -48,6 +89,22 @@ export function ChatDrawer() {
       })
       .catch(() => {});
   }, []);
+
+  // Free AI can queue when busy: reassure after a few seconds instead of looking stuck.
+  useEffect(() => {
+    if (!pending) return setSlow(false);
+    const t = setTimeout(() => setSlow(true), 5000);
+    return () => clearTimeout(t);
+  }, [pending]);
+
+  // Is the AI companion reachable? (Kept up to date by each reply that needed it.)
+  useEffect(() => {
+    if (!open || online !== null) return;
+    fetch("/api/status")
+      .then((r) => (r.ok ? r.json() : { ai: false }))
+      .then((s: { ai?: boolean }) => setOnline(Boolean(s.ai)))
+      .catch(() => setOnline(false));
+  }, [open, online]);
 
   useEffect(() => {
     try {
@@ -100,7 +157,9 @@ export function ChatDrawer() {
           route?: string | null;
           suggestions?: Suggestion[];
           mood?: MoodId | null;
+          online?: boolean;
         };
+        if (typeof data.online === "boolean") setOnline(data.online);
         setMsgs((prev) => [...prev, { role: "assistant", content: data.assistantMsg, suggestions: data.suggestions }]);
         if (data.mood) currentMoodStore.set(data.mood);
         if (data.route) setTimeout(() => router.push(data.route!), 900);
@@ -146,7 +205,15 @@ export function ChatDrawer() {
             <span className="grid h-9 w-9 place-items-center rounded-full bg-accent-soft text-lg" aria-hidden>🌱</span>
             <div className="min-w-0 flex-1">
               <p className="text-sm font-semibold">Kaizen</p>
-              <p className="text-xs text-muted">{pending ? "thinking…" : "your 1% better companion"}</p>
+              <p className="flex items-center gap-1.5 text-xs text-muted">
+                <span
+                  aria-hidden
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    online === null ? "bg-muted" : online ? "bg-emerald-500 shadow-[0_0_0_3px] shadow-emerald-500/20" : "bg-amber-500"
+                  }`}
+                />
+                {pending ? "thinking…" : online === false ? "Offline mode · built-in replies" : online ? "Online · AI companion" : "your 1% better companion"}
+              </p>
             </div>
             {msgs.length > 0 && (
               <button type="button" onClick={clear} className="text-xs text-muted hover:text-ink">
@@ -169,7 +236,7 @@ export function ChatDrawer() {
                     m.role === "user" ? "rounded-br-md bg-accent-ink text-surface-solid dark:bg-accent dark:text-black" : "rounded-bl-md bg-surface-2 text-ink"
                   }`}
                 >
-                  {m.content}
+                  {m.role === "assistant" ? <RichText text={m.content} /> : m.content}
                 </div>
                 {m.suggestions && m.suggestions.length > 0 && (
                   <div className="mt-2 flex flex-wrap gap-1.5">
@@ -183,10 +250,13 @@ export function ChatDrawer() {
               </div>
             ))}
             {pending && (
-              <div className="flex gap-1 rounded-2xl bg-surface-2 px-3.5 py-3 w-fit" aria-label="Kaizen is typing">
-                {[0, 1, 2].map((i) => (
-                  <span key={i} className="h-1.5 w-1.5 animate-bounce rounded-full bg-muted" style={{ animationDelay: `${i * 0.15}s` }} />
-                ))}
+              <div className="space-y-1.5">
+                <div className="flex w-fit gap-1 rounded-2xl rounded-bl-md bg-surface-2 px-3.5 py-3" aria-label="Kaizen is typing">
+                  {[0, 1, 2].map((i) => (
+                    <span key={i} className="h-1.5 w-1.5 animate-bounce rounded-full bg-muted" style={{ animationDelay: `${i * 0.15}s` }} />
+                  ))}
+                </div>
+                {slow && <p className="animate-rise text-xs text-muted">Still thinking — the free AI is busy, one moment…</p>}
               </div>
             )}
           </div>
@@ -225,7 +295,9 @@ export function ChatDrawer() {
               aria-label="Message"
             />
             <button type="submit" className="btn btn-primary h-10 px-4" disabled={!input.trim() || pending} aria-label="Send">
-              ↑
+              <svg aria-hidden viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 19V5M5 12l7-7 7 7" />
+              </svg>
             </button>
           </form>
         </section>

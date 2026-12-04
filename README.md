@@ -25,11 +25,12 @@ and watch your days grow into a **Mood Garden**.
 
 ### Privacy by design
 Journal entries, favourites and streaks live **only in your browser's localStorage**. Nothing is
-sent anywhere unless you press **Reflect** (sends that one entry to the AI provider, not stored) or use chat.
+sent anywhere unless you press **Reflect** (sends that one entry to the AI provider, not stored) or use chat
+(messages go to the AI provider in use: your configured key, or the free Pollinations endpoint by default).
 
 ### Works with zero configuration
 - **No database?** Quotes come from the built-in library (`src/data/quotes.ts`), and chat history is kept in the browser.
-- **No AI key?** Chat and reflections fall back to rule-based responses built from the mood model.
+- **No AI key?** Chat and reflections still run **online** through [Pollinations](https://pollinations.ai)' free, keyless AI endpoint. If it is busy or unreachable, Kaizen falls back to rule-based responses built from the mood model. Set `FREE_AI=off` to disable it.
 - **Database configured?** Chat sessions are persisted, and any extra quotes in the `Quote` table are merged into the library.
 
 ---
@@ -38,7 +39,7 @@ sent anywhere unless you press **Reflect** (sends that one entry to the AI provi
 - **Next.js 15** (App Router, route handlers), **React 19**, **TypeScript**
 - **Tailwind CSS v4** with theme tokens (OKLCH, mood-hue driven)
 - **Prisma + PostgreSQL** (optional)
-- **LLM** via any OpenAI-compatible endpoint: Hugging Face router, OpenAI, or Ollama
+- **LLM** via any OpenAI-compatible endpoint: Hugging Face router, OpenAI, Groq, Ollama, or the free keyless Pollinations endpoint
 
 ---
 
@@ -91,9 +92,9 @@ npm run seed            # optional: copy the built-in quotes into the DB
 
 ## Deploy for free
 
-Kaizen is designed to run entirely on free tiers. With **no configuration at all** it deploys and works:
-journal data lives in the browser, quotes come from the built-in library, and chat/reflections use
-rule-based replies.
+Kaizen is designed to run entirely on free tiers. With **no configuration at all** it deploys and works
+fully online: journal data lives in the browser, quotes come from the built-in library, and chat/reflections use
+a free keyless AI endpoint. The chat header shows whether the AI is **Online** or in **Offline mode**.
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fkmmehedihassan%2Fkaizen-mood-journal&project-name=kaizen-mood-journal)
 
@@ -101,7 +102,8 @@ rule-based replies.
 2. Leave every environment variable empty and press **Deploy**. Vercel runs `npm run vercel-build`, which builds
    without a database and only syncs the schema when `DATABASE_URL` is set. A paused or unreachable free
    database never fails a deploy.
-3. Optionally add any of the free extras below in **Project → Settings → Environment Variables**, then redeploy.
+3. Optionally add any of the free extras below (the default free AI is shared and can take ~10s when busy;
+   a free key of your own is faster and more reliable) in **Project → Settings → Environment Variables**, then redeploy.
 
 | Extra | Free option | Variables |
 |---|---|---|
@@ -119,8 +121,9 @@ rule-based replies.
 
 | Method | Route | Description |
 |---|---|---|
-| `POST` | `/api/chat` | `{ sessionId, message, history? }` → `{ assistantMsg, route?, suggestions?, mood? }` |
+| `POST` | `/api/chat` | `{ sessionId, message, history? }` → `{ assistantMsg, route?, suggestions?, mood?, online? }` |
 | `GET` / `DELETE` | `/api/messages?sessionId=` | Read or clear a chat session (DB only) |
+| `GET` | `/api/status` | `{ ai, db }`: whether an AI provider and a database are configured |
 | `GET` | `/api/quotes` | Query: `category`, `q`, `limit`, `random`, `daily` |
 | `POST` | `/api/reflect` | `{ mood, intensity, note, tags }` → `{ reflection, source: "ai" \| "builtin" }` |
 

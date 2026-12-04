@@ -14,6 +14,7 @@ const target = new EventTarget();
 };
 delete process.env.DATABASE_URL;
 for (const k of ["HF_API_KEY", "OPENAI_API_KEY", "OLLAMA_HOST"]) delete process.env[k];
+process.env.FREE_AI = "off"; // tests must never call the network
 export function resetStorage() {
   mem.clear();
 }

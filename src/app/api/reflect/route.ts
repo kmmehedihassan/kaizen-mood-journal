@@ -3,6 +3,7 @@
 // Journal content is sent only when the user presses "Reflect", and is not stored.
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 60; // room for an AI retry (the free Vercel plan allows up to 60s)
 
 import { NextResponse } from "next/server";
 import { complete } from "@/lib/llm";

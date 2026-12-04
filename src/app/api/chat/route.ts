@@ -3,10 +3,11 @@
 //   1. greet on first contact
 //   2. explicit quote requests  → navigate tool (client redirects)
 //   3. feelings ("I'm stressed") → empathetic reply + matched quote + tiny action + helpful links
-//   4. everything else           → LLM (HF / OpenAI / Ollama) with recent history
+//   4. everything else           → LLM (HF / OpenAI / Ollama / free Pollinations) with recent history
 //   5. no LLM available          → friendly built-in fallback, never a dead end
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 60; // room for an AI retry (the free Vercel plan allows up to 60s)
 
 import { NextResponse } from "next/server";
 import { db, safeDb } from "@/lib/prisma";
@@ -18,7 +19,8 @@ import { CATEGORY_MAP, QUOTES } from "@/data/quotes";
 import { clientKey, rateLimit } from "@/lib/rateLimit";
 
 type Suggestion = { label: string; href: string };
-type Reply = { assistantMsg: string; route?: string | null; suggestions?: Suggestion[]; mood?: MoodId | null };
+/** `online` is set when the reply needed the AI: true if it answered, false if Kaizen fell back to built-ins. */
+type Reply = { assistantMsg: string; route?: string | null; suggestions?: Suggestion[]; mood?: MoodId | null; online?: boolean };
 
 const GREET_RE = /^\s*(hi|hello|hey|yo|hiya|howdy|good (morning|afternoon|evening))\b[\s!.?]*$/i;
 // Only treat a message as a mood report when it talks about the speaker's feelings,
@@ -28,7 +30,7 @@ const HELP_RE = /\b(help|what can you do|how does this work|features)\b/i;
 
 const SYSTEM_PROMPT = `You are Kaizen, a warm, grounded companion inside a mood-journal web app.
 Kaizen means "continuous improvement": you help people get 1% better, one small step at a time.
-Style: concise (2-4 sentences), kind, practical, never preachy. Use at most one emoji.
+Style: concise (2-4 sentences), kind, practical, never preachy. Use at most one emoji. Plain text; light **bold** or a short list only when it truly helps.
 You may suggest the app's features when relevant: the Journal (/journal) for daily check-ins,
 the Mood Garden (/garden), Insights (/insights), guided Breathing (/breathe), and Quotes (/quotes).
 You are not a therapist. If someone mentions self-harm or being in danger, respond with care and
@@ -157,17 +159,19 @@ async function respond(message: string, history: ChatMessage[], seed: string): P
       assistantMsg: `${ai ?? `${mood.emoji} ${mood.note} A tiny step that might help: ${action}`}\n\n“${q.text}” — ${q.author}`,
       suggestions,
       mood: mood.id,
+      online: Boolean(ai),
     };
   }
 
   // 5. Open conversation.
   const ai = await complete([{ role: "system", content: SYSTEM_PROMPT }, ...history, { role: "user", content: message }]);
-  if (ai) return { assistantMsg: ai };
+  if (ai) return { assistantMsg: ai, online: true };
 
   // 6. No AI configured / reachable — still be useful.
   const q = pickBySeed(QUOTES, seed + message);
   return {
     assistantMsg: `I'm running in offline mode right now, so my small talk is limited — but here's something to sit with: “${q.text}” — ${q.author}. You can tell me how you feel (e.g. "I'm tired") and I'll suggest something that helps.`,
     suggestions: MOODS.slice(0, 3).map((m) => ({ label: `${m.emoji} I feel ${m.label.toLowerCase()}`, href: `/journal?mood=${m.id}` })),
+    online: false,
   };
 }

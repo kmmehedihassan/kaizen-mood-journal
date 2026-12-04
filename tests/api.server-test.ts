@@ -3,6 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { POST as chat } from "@/app/api/chat/route";
 import { POST as reflect } from "@/app/api/reflect/route";
+import { GET as status } from "@/app/api/status/route";
 
 let ip = 0;
 const req = (body: unknown, headers: Record<string, string> = {}) =>
@@ -57,4 +58,15 @@ test("reflect validates mood and falls back without AI", async () => {
   const data = await (await reflect(req({ mood: "tired", intensity: 4, note: "long day" }))).json();
   assert.equal(data.source, "builtin");
   assert.ok(data.reflection.length > 20);
+});
+
+test("status reports the AI as offline when every provider is disabled", async () => {
+  const data = await status().json();
+  assert.deepEqual(data, { ai: false, db: false });
+});
+
+test("chat marks built-in fallbacks as offline", async () => {
+  const data = await (await chat(req({ sessionId, message: "tell me about the history of tea" }))).json();
+  assert.equal(data.online, false);
+  assert.match(data.assistantMsg, /offline mode/i);
 });
