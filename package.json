@@ -9,7 +9,7 @@
     "start": "next start",
     "lint": "eslint . --ext .ts,.tsx,.js,.mjs --max-warnings=0",
     "typecheck": "tsc --noEmit",
-    "vercel-build": "prisma generate && prisma migrate deploy && next build",
+    "vercel-build": "node scripts/vercel-build.mjs",
     "seed": "tsx prisma/seed.ts",
     "postinstall": "prisma generate",
     "test": "node --import tsx --test tests/*.test.ts && node --conditions=react-server --import tsx --test tests/*.server-test.ts"
@@ -43,5 +43,8 @@
     "next": {
       "postcss": "^8.5.23"
     }
+  },
+  "engines": {
+    "node": ">=20.9.0"
   }
 }
