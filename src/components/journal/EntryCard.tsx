@@ -1,6 +1,7 @@
 // src/components/journal/EntryCard.tsx
 "use client";
 
+import { requestReflection } from "@/lib/api";
 import { useState } from "react";
 import { MOODS, MOOD_MAP, type MoodId } from "@/lib/moods";
 import { deleteEntry, normalizeTags, updateEntry, type JournalEntry } from "@/lib/journal";
@@ -35,13 +36,7 @@ export function EntryCard({ entry }: { entry: JournalEntry }) {
   const reflect = async () => {
     setLoading(true);
     try {
-      const res = await fetch("/api/reflect", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mood: entry.mood, intensity: entry.intensity, note: entry.note, tags: entry.tags }),
-      });
-      if (!res.ok) throw new Error();
-      const data = (await res.json()) as { reflection: string };
+      const data = await requestReflection({ mood: entry.mood, intensity: entry.intensity, note: entry.note, tags: entry.tags });
       updateEntry(entry.id, { reflection: data.reflection });
     } catch {
       toast("Couldn't get a reflection right now", "⚠️");

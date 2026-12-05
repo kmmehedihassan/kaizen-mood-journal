@@ -10,6 +10,7 @@
     "lint": "eslint . --ext .ts,.tsx,.js,.mjs --max-warnings=0",
     "typecheck": "tsc --noEmit",
     "vercel-build": "node scripts/vercel-build.mjs",
+    "static-build": "node scripts/static-build.mjs",
     "seed": "tsx prisma/seed.ts",
     "postinstall": "prisma generate",
     "test": "node --import tsx --test tests/*.test.ts && node --conditions=react-server --import tsx --test tests/*.server-test.ts"

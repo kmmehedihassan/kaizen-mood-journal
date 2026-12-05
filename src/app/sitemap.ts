@@ -3,6 +3,8 @@ import type { MetadataRoute } from "next";
 import { CATEGORIES } from "@/data/quotes";
 import { SITE_URL } from "@/lib/site";
 
+export const dynamic = "force-static";
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const pages = ["", "/journal", "/garden", "/insights", "/breathe", "/quotes"];
   return [

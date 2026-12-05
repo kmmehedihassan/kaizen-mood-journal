@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { currentMoodStore } from "@/lib/journal";
-import type { MoodId } from "@/lib/moods";
+import { aiStatus, clearServerHistory, loadServerHistory, sendChat } from "@/lib/api";
 
 type Suggestion = { label: string; href: string };
 type Msg = { role: "user" | "assistant"; content: string; suggestions?: Suggestion[] };
@@ -82,10 +82,9 @@ export function ChatDrawer() {
     } catch {}
     setMsgs(local);
 
-    fetch(`/api/messages?sessionId=${id}`)
-      .then((r) => (r.ok ? r.json() : []))
-      .then((history: Msg[]) => {
-        if (Array.isArray(history) && history.length > local.length) setMsgs(history);
+    loadServerHistory(id)
+      .then((history) => {
+        if (history.length > local.length) setMsgs(history);
       })
       .catch(() => {});
   }, []);
@@ -100,9 +99,8 @@ export function ChatDrawer() {
   // Is the AI companion reachable? (Kept up to date by each reply that needed it.)
   useEffect(() => {
     if (!open || online !== null) return;
-    fetch("/api/status")
-      .then((r) => (r.ok ? r.json() : { ai: false }))
-      .then((s: { ai?: boolean }) => setOnline(Boolean(s.ai)))
+    aiStatus()
+      .then(setOnline)
       .catch(() => setOnline(false));
   }, [open, online]);
 
@@ -141,24 +139,13 @@ export function ChatDrawer() {
       setInput("");
       setPending(true);
       try {
-        const res = await fetch("/api/chat", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ sessionId: sessionId.current, message: content, history }),
-        });
-        if (res.status === 429) {
-          const { assistantMsg } = (await res.json().catch(() => ({}))) as { assistantMsg?: string };
-          setMsgs((prev) => [...prev, { role: "assistant", content: assistantMsg ?? "Let's pause for a moment — try again shortly." }]);
+        const result = await sendChat(sessionId.current, content, history);
+        if (!result.ok) {
+          if (result.status !== 429) throw new Error(String(result.status));
+          setMsgs((prev) => [...prev, { role: "assistant", content: result.message ?? "Let's pause for a moment — try again shortly." }]);
           return;
         }
-        if (!res.ok) throw new Error(String(res.status));
-        const data = (await res.json()) as {
-          assistantMsg: string;
-          route?: string | null;
-          suggestions?: Suggestion[];
-          mood?: MoodId | null;
-          online?: boolean;
-        };
+        const data = result.reply;
         if (typeof data.online === "boolean") setOnline(data.online);
         setMsgs((prev) => [...prev, { role: "assistant", content: data.assistantMsg, suggestions: data.suggestions }]);
         if (data.mood) currentMoodStore.set(data.mood);
@@ -177,7 +164,7 @@ export function ChatDrawer() {
 
   const clear = async () => {
     setMsgs([]);
-    fetch(`/api/messages?sessionId=${sessionId.current}`, { method: "DELETE" }).catch(() => {});
+    clearServerHistory(sessionId.current);
   };
 
   return (

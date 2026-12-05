@@ -83,6 +83,7 @@ npm run seed            # optional: copy the built-in quotes into the DB
 | `npm run dev` | Dev server |
 | `npm run build` / `start` | Production build / serve |
 | `npm run vercel-build` | Deploy build: syncs the DB schema only if `DATABASE_URL` is set, then builds |
+| `npm run static-build` | Static site in `out/` for GitHub Pages (no server; AI replies are built-in) |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run lint` | ESLint (zero warnings allowed) |
 | `npm test` | Unit + API tests (Node test runner + tsx) |
@@ -92,18 +93,31 @@ npm run seed            # optional: copy the built-in quotes into the DB
 
 ## Deploy for free
 
-Kaizen is designed to run entirely on free tiers. With **no configuration at all** it deploys and works
-fully online: journal data lives in the browser, quotes come from the built-in library, and chat/reflections use
-a free keyless AI endpoint. The chat header shows whether the AI is **Online** or in **Offline mode**.
+Two free options. Both cost $0 and need no credit card.
+
+| | **Vercel Hobby** (recommended) | **GitHub Pages** |
+|---|---|---|
+| Cost | Free for personal, non-commercial use | Free for public repos |
+| Account needed | Vercel (sign in with GitHub) | None beyond GitHub |
+| Journal, garden, insights, breathing, quotes | ✅ | ✅ |
+| AI chat & reflections | ✅ online (free keyless AI, or your own key) | Built-in replies only (offline mode) |
+| Chat history in a database | ✅ optional | — |
+| Address | `your-project.vercel.app` | `<user>.github.io/kaizen-mood-journal` |
+
+Why the difference: a static host has no server. The free keyless AI only accepts requests from
+servers, and putting an AI key into a public static page would let anyone copy and spend it.
+
+### Option A: Vercel Hobby (online AI)
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fkmmehedihassan%2Fkaizen-mood-journal&project-name=kaizen-mood-journal)
 
-1. Click **Deploy with Vercel** (or import the repo at [vercel.com/new](https://vercel.com/new)) on the free **Hobby** plan.
-2. Leave every environment variable empty and press **Deploy**. Vercel runs `npm run vercel-build`, which builds
-   without a database and only syncs the schema when `DATABASE_URL` is set. A paused or unreachable free
-   database never fails a deploy.
-3. Optionally add any of the free extras below (the default free AI is shared and can take ~10s when busy;
-   a free key of your own is faster and more reliable) in **Project → Settings → Environment Variables**, then redeploy.
+1. Sign up at [vercel.com](https://vercel.com/signup) with GitHub and choose the **Hobby** plan (free; no card).
+   Don't start a Pro trial.
+2. Click **Deploy with Vercel** (or import the repo at [vercel.com/new](https://vercel.com/new)), leave every
+   environment variable empty and press **Deploy**. Vercel runs `npm run vercel-build`, which builds without a
+   database and only syncs the schema when `DATABASE_URL` is set. A paused free database never fails a deploy.
+3. Optionally add free extras in **Project → Settings → Environment Variables**, then redeploy (the default free
+   AI is shared and can take ~10s when busy; a free key of your own is faster and more reliable):
 
 | Extra | Free option | Variables |
 |---|---|---|
@@ -112,8 +126,17 @@ a free keyless AI endpoint. The chat header shows whether the AI is **Online** o
 | Chat history + your own quotes | [Neon](https://neon.tech) or [Supabase](https://supabase.com) free Postgres | `DATABASE_URL` (+ optional `DIRECT_URL`) |
 | Correct links in sitemap/previews | — | `NEXT_PUBLIC_SITE_URL` (auto-detected on Vercel) |
 
-> Vercel's Hobby plan is free for personal, non-commercial projects. Netlify and Render's free tiers also run
-> Next.js with API routes; use `npm run vercel-build` as the build command and `npm start` to serve.
+Netlify and Render's free tiers also run Next.js with API routes: use `npm run vercel-build` as the build
+command and `npm start` to serve.
+
+### Option B: GitHub Pages (no extra account)
+
+1. In the repo, open **Settings → Pages** and set **Source** to **GitHub Actions**.
+2. Open **Actions → Deploy to GitHub Pages → Run workflow** (after that, every push to `main` redeploys).
+3. Your site is live at `https://<user>.github.io/kaizen-mood-journal/`.
+
+The workflow (`.github/workflows/pages.yml`) runs `npm run static-build`, which exports a plain static site to
+`out/`. You can upload that folder to any static host (Cloudflare Pages, Netlify Drop, …).
 
 ---
 
@@ -148,11 +171,14 @@ src/
     moods.ts                 # the 9-mood model (hue, valence, energy, actions…)
     sentiment.ts             # dependency-free emotion detection
     journal.ts, store.ts     # localStorage stores, streaks, import/export
-    llm.ts                   # multi-provider chat completions with fallback
+    llm.ts, aiCore.ts        # multi-provider chat completions with fallback
+    companion.ts             # chat + reflection logic (shared by API routes and static build)
+    api.ts                   # UI → API routes, or in-browser logic in the static build
     prisma.ts                # optional DB with timeout-safe access
   tools/navigate.ts          # chat "navigate" tool
 prisma/ schema.prisma, seed.ts
 scripts/vercel-build.mjs     # zero-config deploy build (DB optional)
+scripts/static-build.mjs     # static export for GitHub Pages
 tests/                       # *.test.ts (client libs), *.server-test.ts (API routes)
 .github/workflows/ci.yml     # typecheck, lint, test, build on every push/PR
 ```

@@ -5,4 +5,7 @@ export const SITE_URL = (
   "https://kaizen-quote-website.vercel.app"
 ).replace(/\/$/, "");
 
+/** Path prefix when served from a sub-folder (GitHub Pages: "/kaizen-mood-journal"). */
+export const BASE_PATH = (process.env.NEXT_PUBLIC_BASE_PATH || "").replace(/\/$/, "");
+
 export const REPO_URL = "https://github.com/kmmehedihassan/kaizen-mood-journal";

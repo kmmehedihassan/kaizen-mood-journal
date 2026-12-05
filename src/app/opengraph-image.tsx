@@ -7,6 +7,8 @@ export const contentType = "image/png";
 
 const PETALS = ["#f4b942", "#4fd18b", "#46c1e0", "#ef7d57", "#e85d9b", "#6b6ef0"];
 
+export const dynamic = "force-static";
+
 export default function OpengraphImage() {
   return new ImageResponse(
     (
