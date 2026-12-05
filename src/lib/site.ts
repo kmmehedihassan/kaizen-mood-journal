@@ -2,7 +2,7 @@
 export const SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL ||
   (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "") ||
-  "https://kaizen-quote-website.vercel.app"
+  "https://kaizen-quote-website7.vercel.app"
 ).replace(/\/$/, "");
 
 /** Path prefix when served from a sub-folder (GitHub Pages: "/kaizen-mood-journal"). */

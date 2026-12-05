@@ -15,7 +15,7 @@ export function MoodPicker({
   compact?: boolean;
 }) {
   return (
-    <div role="radiogroup" aria-label="How are you feeling?" className={`grid gap-2 ${compact ? "grid-cols-3 sm:grid-cols-9" : "grid-cols-3"}`}>
+    <div role="radiogroup" aria-label="How are you feeling?" className={`grid gap-2 ${compact ? "grid-cols-3 sm:grid-cols-9 lg:grid-cols-3" : "grid-cols-3"}`}>
       {MOODS.map((m) => {
         const selected = value === m.id;
         const isSuggested = !selected && suggested === m.id;

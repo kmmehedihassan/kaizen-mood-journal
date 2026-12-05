@@ -4,7 +4,7 @@ A private, AI-assisted mood journal built on the idea of **kaizen** (改善, con
 get just 1% better each day. Check in with how you feel, get words that fit and one tiny step,
 and watch your days grow into a **Mood Garden**.
 
-**Live:** [https://kaizen-quote-website.vercel.app](https://kaizen-quote-website.vercel.app)
+**Live:** [https://kaizen-quote-website7.vercel.app](https://kaizen-quote-website7.vercel.app)
 
 ---
 
