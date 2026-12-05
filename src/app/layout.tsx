@@ -18,6 +18,12 @@ export const metadata: Metadata = {
     title: "Kaizen — mood journal",
     description: "Check in daily, grow a Mood Garden, and get 1% better every day.",
     type: "website",
+    siteName: "Kaizen",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Kaizen — mood journal",
+    description: "Check in daily, grow a Mood Garden, and get 1% better every day.",
   },
 };
 
