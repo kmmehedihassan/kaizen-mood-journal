@@ -137,16 +137,16 @@ export function Breather() {
             transition: `transform ${running ? phase.secs : 1}s ${phase.name === "Hold" ? "linear" : "ease-in-out"}`,
           }}
         />
-        <div className="pointer-events-none absolute text-center" aria-live="polite">
+        <div className="orb-label pointer-events-none absolute text-center" aria-live="polite">
           {running ? (
             <>
-              <p className="text-2xl font-semibold text-ink drop-shadow-sm">{phase.name}</p>
-              <p className="text-4xl font-light tabular-nums text-ink">{Math.ceil(left)}</p>
+              <p className="text-2xl font-semibold">{phase.name}</p>
+              <p className="text-4xl font-light tabular-nums">{Math.ceil(left)}</p>
             </>
           ) : finished ? (
-            <p className="text-2xl font-semibold text-ink">Well done 🌿</p>
+            <p className="text-2xl font-semibold">Well done 🌿</p>
           ) : (
-            <p className="text-lg font-medium text-ink">Ready when you are</p>
+            <p className="text-lg font-medium">Ready when you are</p>
           )}
         </div>
       </div>

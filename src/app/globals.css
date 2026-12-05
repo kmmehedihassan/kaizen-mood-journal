@@ -223,6 +223,11 @@ input[type="range"] { accent-color: var(--accent); }
   box-shadow: 0 0 80px -10px var(--accent), inset 0 0 40px oklch(1 0 0 / 0.3);
   will-change: transform;
 }
+/* The orb is light in both themes, so its label is always dark ink with a soft halo. */
+.orb-label {
+  color: oklch(0.22 0.03 260);
+  text-shadow: 0 0 14px oklch(1 0 0 / 0.55);
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

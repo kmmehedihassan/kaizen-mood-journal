@@ -1,14 +1,109 @@
-# 🌱 Kaizen — mood journal
+<div align="center">
 
-A private, AI-assisted mood journal built on the idea of **kaizen** (改善, continuous improvement):
-get just 1% better each day. Check in with how you feel, get words that fit and one tiny step,
-and watch your days grow into a **Mood Garden**.
+# 🌱 Kaizen
 
-**Live:** [https://kaizen-quote-website7.vercel.app](https://kaizen-quote-website7.vercel.app)
+### A private, AI-assisted mood journal. Get 1% better every day.
+
+Check in with how you feel, get kind words and one tiny step, and watch your days grow into a **Mood Garden**.
+
+[![Live demo](https://img.shields.io/badge/Live_demo-kaizen--quote--website7.vercel.app-2f7d5b?style=for-the-badge&logo=vercel&logoColor=white)](https://kaizen-quote-website7.vercel.app)
+
+[![CI](https://github.com/kmmehedihassan/kaizen-mood-journal/actions/workflows/ci.yml/badge.svg)](https://github.com/kmmehedihassan/kaizen-mood-journal/actions/workflows/ci.yml)
+![Next.js 15](https://img.shields.io/badge/Next.js-15-000000?logo=nextdotjs&logoColor=white)
+![React 19](https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript&logoColor=white)
+![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS-4-06b6d4?logo=tailwindcss&logoColor=white)
+![Hosting: $0](https://img.shields.io/badge/hosting-%240-2f7d5b)
+
+<a href="https://kaizen-quote-website7.vercel.app"><img src="docs/screenshots/home.webp" alt="Kaizen home page: a mood picker next to a Today panel with streak, days tended and growth" width="100%"></a>
+
+**[Try it live](https://kaizen-quote-website7.vercel.app)** · [Features](#feature-tour) · [Deploy free](#deploy-for-free) · [Run locally](#run-it-locally)
+
+</div>
 
 ---
 
-## Features
+## ✨ Why Kaizen?
+
+*Kaizen* (改善) is the Japanese practice of continuous improvement. Get just 1% better each day and in a year
+you're **37×** further along. Kaizen turns that idea into a gentle daily habit:
+
+- **10-second check-ins.** Pick a mood and get an empathetic note, three tiny actions and a matching quote.
+- **Your days, visualised.** Every check-in plants a flower in your Mood Garden.
+- **Patterns you can act on.** See which days, habits and tags lift you up or drain you.
+- **An AI companion** that answers with care, suggests one small step and links you to the right tool.
+- **Private by default.** Your journal never leaves your browser. No sign-up.
+- **Free to run.** Deploys at $0 with zero configuration.
+
+---
+
+<a id="feature-tour"></a>
+
+## 🖼️ Feature tour
+
+### 😌 Instant check-in
+Pick one of 9 moods. Kaizen meets you there with a kind note, three "1% actions" (each under two minutes) you can
+tick off, and a quote that fits. The whole app's colour gently shifts to match your mood.
+
+<img src="docs/screenshots/checkin.webp" alt="Check-in: Joyful selected, with a note, three tiny actions and a gratitude quote" width="100%">
+
+### 📓 Journal
+Mood, intensity, a note, tags and a gratitude line, with rotating writing prompts. While you type, Kaizen
+**suggests a mood from your words**. Search, filter, edit, and ask for a short **✨ AI reflection** on any entry.
+
+<img src="docs/screenshots/journal.webp" alt="Journal: entry form with prompts and tags beside a searchable timeline" width="100%">
+
+### 🌷 Mood Garden
+Each check-in grows a generative flower: petals and colour come from the mood, size from intensity, and hard
+days droop a little. Plus a weekly **mood weather** forecast and a six-month **year in pixels**.
+
+<img src="docs/screenshots/garden.webp" alt="Mood Garden: five weeks of colourful generative flowers and this week's weather" width="100%">
+
+### 📈 Insights
+Streaks, Kaizen growth (1.01ⁿ), a 30-day mood trend, your mood mix, weekly rhythm, a gratitude wall, and the part
+people love most: **which tags lift you and which drain you**.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/insights.webp" alt="Insights: streak cards and the 30-day mood trend"></td>
+    <td width="50%"><img src="docs/screenshots/insights-patterns.webp" alt="Insights: mood mix, weekly rhythm, and tags that lift or drain you"></td>
+  </tr>
+</table>
+
+### 🤖 AI companion
+Press `⌘K` / `Ctrl+K` anywhere. Kaizen recognises feelings, replies with empathy and one tiny step, suggests the
+right tool, and chats freely about anything else. It runs **online for free** (no key needed) and shows whether
+it is online. Messages about self-harm always get a crisis-support response.
+
+<img src="docs/screenshots/chat.webp" alt="Chat: Kaizen replies to exam stress with a grounding exercise, a quote and quick links" width="100%">
+
+### 🫧 Breathe and 💬 Quotes
+Guided box, 4-7-8 and coherent breathing with an animated orb. And 55+ curated quotes in 7 collections you can
+search, save, **read aloud**, share, or **download as an image**.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/breathe.webp" alt="Breathe: the orb expanding during box breathing"></td>
+    <td width="50%"><img src="docs/screenshots/quotes.webp" alt="Quotes: collections with search, shuffle and surprise me"></td>
+  </tr>
+</table>
+
+### 📱 Made for your phone, light or dark
+An app-style tab bar, installable to your home screen, light/dark/system themes, keyboard accessible, and
+respectful of reduced motion.
+
+<img src="docs/screenshots/mobile.webp" alt="Four phone screens: home, Mood Garden in dark mode, insights, and Breathe in dark mode" width="100%">
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/garden-dark.webp" alt="Mood Garden in dark mode"></td>
+    <td width="50%"><img src="docs/screenshots/insights-dark.webp" alt="Insights in dark mode"></td>
+  </tr>
+</table>
+
+<details>
+<summary><b>All features at a glance</b></summary>
+
 
 | | |
 |---|---|
@@ -23,75 +118,23 @@ and watch your days grow into a **Mood Garden**.
 | **🎨 Living theme** | The app's colour gently shifts to match your latest mood. Light/dark/system theme, mobile-first with an app-style bottom tab bar on phones, keyboard accessible, and respects reduced motion. |
 | **📲 Installable** | Add Kaizen to your home screen or desktop as an app, with shortcuts to check-in, Breathe and Garden. |
 
-### Privacy by design
+</details>
+
+### 🔒 Privacy by design
 Journal entries, favourites and streaks live **only in your browser's localStorage**. Nothing is
 sent anywhere unless you press **Reflect** (sends that one entry to the AI provider, not stored) or use chat
 (messages go to the AI provider in use: your configured key, or the free Pollinations endpoint by default).
 
-### Works with zero configuration
+### ⚙️ Works with zero configuration
 - **No database?** Quotes come from the built-in library (`src/data/quotes.ts`), and chat history is kept in the browser.
 - **No AI key?** Chat and reflections still run **online** through [Pollinations](https://pollinations.ai)' free, keyless AI endpoint. If it is busy or unreachable, Kaizen falls back to rule-based responses built from the mood model. Set `FREE_AI=off` to disable it.
 - **Database configured?** Chat sessions are persisted, and any extra quotes in the `Quote` table are merged into the library.
 
 ---
 
-## Tech stack
-- **Next.js 15** (App Router, route handlers), **React 19**, **TypeScript**
-- **Tailwind CSS v4** with theme tokens (OKLCH, mood-hue driven)
-- **Prisma + PostgreSQL** (optional)
-- **LLM** via any OpenAI-compatible endpoint: Hugging Face router, OpenAI, Groq, Ollama, or the free keyless Pollinations endpoint
+<a id="deploy-for-free"></a>
 
----
-
-## Getting started
-
-```bash
-npm install
-npm run dev
-```
-
-Open <http://localhost:3000>. That's it. Everything works out of the box.
-
-### Optional environment variables (`.env.local`)
-
-Copy `.env.example` to `.env.local`. Never commit real secrets; `.env*` files are git-ignored.
-
-```env
-# AI provider: the first one configured is used, and the next is tried if it fails
-HF_API_KEY=hf_...
-HF_MODEL="deepseek-ai/DeepSeek-V3-0324:together"
-OPENAI_API_KEY=sk-...
-OPENAI_MODEL="gpt-4o-mini"           # optional; OPENAI_BASE_URL is also supported
-OLLAMA_HOST="http://localhost:11434"
-OLLAMA_MODEL="llama3.2"
-
-# Database (chat persistence + custom quotes)
-DATABASE_URL="postgresql://USER:PASS@HOST:5432/postgres?sslmode=require"
-DIRECT_URL="postgresql://USER:PASS@HOST:5432/postgres?sslmode=require"
-```
-
-With a database:
-
-```bash
-npx prisma db push      # or: npx prisma migrate dev --name init
-npm run seed            # optional: copy the built-in quotes into the DB
-```
-
-### Scripts
-| Script | Does |
-|---|---|
-| `npm run dev` | Dev server |
-| `npm run build` / `start` | Production build / serve |
-| `npm run vercel-build` | Deploy build: syncs the DB schema only if `DATABASE_URL` is set, then builds |
-| `npm run static-build` | Static site in `out/` for GitHub Pages (no server; AI replies are built-in) |
-| `npm run typecheck` | `tsc --noEmit` |
-| `npm run lint` | ESLint (zero warnings allowed) |
-| `npm test` | Unit + API tests (Node test runner + tsx) |
-| `npm run seed` | Seed quotes into the DB |
-
----
-
-## Deploy for free
+## 🚀 Deploy for free
 
 Two free options. Both cost $0 and need no credit card.
 
@@ -140,7 +183,65 @@ The workflow (`.github/workflows/pages.yml`) runs `npm run static-build`, which 
 
 ---
 
-## API
+<a id="run-it-locally"></a>
+
+## 💻 Run it locally
+
+```bash
+npm install
+npm run dev
+```
+
+Open <http://localhost:3000>. That's it. Everything works out of the box.
+
+### Optional environment variables (`.env.local`)
+
+Copy `.env.example` to `.env.local`. Never commit real secrets; `.env*` files are git-ignored.
+
+```env
+# AI provider: the first one configured is used, and the next is tried if it fails
+HF_API_KEY=hf_...
+HF_MODEL="deepseek-ai/DeepSeek-V3-0324:together"
+OPENAI_API_KEY=sk-...
+OPENAI_MODEL="gpt-4o-mini"           # optional; OPENAI_BASE_URL is also supported
+OLLAMA_HOST="http://localhost:11434"
+OLLAMA_MODEL="llama3.2"
+
+# Database (chat persistence + custom quotes)
+DATABASE_URL="postgresql://USER:PASS@HOST:5432/postgres?sslmode=require"
+DIRECT_URL="postgresql://USER:PASS@HOST:5432/postgres?sslmode=require"
+```
+
+With a database:
+
+```bash
+npx prisma db push      # or: npx prisma migrate dev --name init
+npm run seed            # optional: copy the built-in quotes into the DB
+```
+
+### Scripts
+| Script | Does |
+|---|---|
+| `npm run dev` | Dev server |
+| `npm run build` / `start` | Production build / serve |
+| `npm run vercel-build` | Deploy build: syncs the DB schema only if `DATABASE_URL` is set, then builds |
+| `npm run static-build` | Static site in `out/` for GitHub Pages (no server; AI replies are built-in) |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm run lint` | ESLint (zero warnings allowed) |
+| `npm test` | Unit + API tests (Node test runner + tsx) |
+| `npm run seed` | Seed quotes into the DB |
+
+---
+
+## 🧰 Tech stack
+- **Next.js 15** (App Router, route handlers), **React 19**, **TypeScript**
+- **Tailwind CSS v4** with theme tokens (OKLCH, mood-hue driven)
+- **Prisma + PostgreSQL** (optional)
+- **LLM** via any OpenAI-compatible endpoint: Hugging Face router, OpenAI, Groq, Ollama, or the free keyless Pollinations endpoint
+
+---
+
+## 🔌 API
 
 | Method | Route | Description |
 |---|---|---|
@@ -156,7 +257,7 @@ Legacy URLs `/motivational`, `/romantic` and `/funny` permanently redirect to `/
 
 ---
 
-## Project structure
+## 🗂️ Project structure
 
 ```
 src/
@@ -185,5 +286,11 @@ tests/                       # *.test.ts (client libs), *.server-test.ts (API ro
 
 ---
 
-> Kaizen is a wellbeing companion, not a substitute for professional care. If you are in crisis,
-> contact local emergency services or a crisis line (e.g. call or text 988 in the US; see findahelpline.com).
+<div align="center">
+
+Made with 🌱 by [Mehedi](https://github.com/kmmehedihassan). If Kaizen helps you, consider giving it a ⭐.
+
+<sub>Kaizen is a wellbeing companion, not a substitute for professional care. If you are in crisis, contact local
+emergency services or a crisis line (e.g. call or text 988 in the US; see <a href="https://findahelpline.com">findahelpline.com</a>).</sub>
+
+</div>
